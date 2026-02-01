@@ -20,12 +20,7 @@ const UserSchema = new Schema(
         password: {
             type: String,
             required: true,
-            select: false, 
-        },
-
-        isVerified: {
-            type: Boolean,
-            default: false,
+            select: false,
         },
 
         rating: {
@@ -35,12 +30,7 @@ const UserSchema = new Schema(
             max: 5,
         },
 
-        blockedUsers: [
-            {
-                type: Schema.Types.ObjectId,
-                ref: "User",
-            },
-        ],
+
     },
     {
         timestamps: true,

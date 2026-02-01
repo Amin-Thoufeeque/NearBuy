@@ -1,10 +1,12 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:nearbuy/core/constants/colors.dart';
-import 'package:nearbuy/presentation/screens/auth/common/custom_auth_textfield.dart';
-import 'package:nearbuy/presentation/widgets/common/custom_text_label.dart';
+import 'package:nearbuy/features/auth/bloc/auth_bloc.dart';
+import 'package:nearbuy/features/auth/widgets/custom_auth_textfield.dart';
+import 'package:nearbuy/core/widgets/custom_text_label.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -32,12 +34,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   void _onCreateAccount() {
     if (_formKey.currentState!.validate()) {
-      // ✅ All validations passed
-      debugPrint("Name: ${_nameController.text}");
-      debugPrint("Email: ${_emailController.text}");
-      debugPrint("Password: ${_passwordController.text}");
-
-      // TODO: Call API / Bloc event
+      context.read<AuthBloc>().add(
+        SignUp(
+          name: _nameController.text,
+          email: _emailController.text,
+          password: _passwordController.text,
+        ),
+      );
     }
   }
 

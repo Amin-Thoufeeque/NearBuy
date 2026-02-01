@@ -1,0 +1,17 @@
+import "package:dartz/dartz.dart";
+
+import "package:nearbuy/core/error/failures.dart";
+import "package:nearbuy/core/models/user_model.dart";
+
+abstract class AuthService {
+  Future<Either<Failure, UserModel>> loginUser({
+    required String email,
+    required String password,
+  });
+  Future<Either<Failure, UserModel>> signupUser({
+    required String name,
+    required String email,
+    required String password,
+  });
+  Future<UserModel?> validateToken();
+}
