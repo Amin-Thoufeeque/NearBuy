@@ -55,13 +55,14 @@ extension AuthEventPatterns on AuthEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LogIn value)?  logIn,TResult Function( SignUp value)?  signUp,TResult Function( ValidateToken value)?  validateToken,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LogIn value)?  logIn,TResult Function( SignUp value)?  signUp,TResult Function( ValidateToken value)?  validateToken,TResult Function( GetLocation value)?  getLocation,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case LogIn() when logIn != null:
 return logIn(_that);case SignUp() when signUp != null:
 return signUp(_that);case ValidateToken() when validateToken != null:
-return validateToken(_that);case _:
+return validateToken(_that);case GetLocation() when getLocation != null:
+return getLocation(_that);case _:
   return orElse();
 
 }
@@ -79,13 +80,14 @@ return validateToken(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LogIn value)  logIn,required TResult Function( SignUp value)  signUp,required TResult Function( ValidateToken value)  validateToken,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LogIn value)  logIn,required TResult Function( SignUp value)  signUp,required TResult Function( ValidateToken value)  validateToken,required TResult Function( GetLocation value)  getLocation,}){
 final _that = this;
 switch (_that) {
 case LogIn():
 return logIn(_that);case SignUp():
 return signUp(_that);case ValidateToken():
-return validateToken(_that);case _:
+return validateToken(_that);case GetLocation():
+return getLocation(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -102,13 +104,14 @@ return validateToken(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LogIn value)?  logIn,TResult? Function( SignUp value)?  signUp,TResult? Function( ValidateToken value)?  validateToken,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LogIn value)?  logIn,TResult? Function( SignUp value)?  signUp,TResult? Function( ValidateToken value)?  validateToken,TResult? Function( GetLocation value)?  getLocation,}){
 final _that = this;
 switch (_that) {
 case LogIn() when logIn != null:
 return logIn(_that);case SignUp() when signUp != null:
 return signUp(_that);case ValidateToken() when validateToken != null:
-return validateToken(_that);case _:
+return validateToken(_that);case GetLocation() when getLocation != null:
+return getLocation(_that);case _:
   return null;
 
 }
@@ -125,12 +128,13 @@ return validateToken(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String email,  String password)?  logIn,TResult Function( String name,  String email,  String password)?  signUp,TResult Function()?  validateToken,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String email,  String password)?  logIn,TResult Function( String name,  String email,  String password)?  signUp,TResult Function()?  validateToken,TResult Function( double longitude,  double latitude,  String cityName)?  getLocation,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case LogIn() when logIn != null:
 return logIn(_that.email,_that.password);case SignUp() when signUp != null:
 return signUp(_that.name,_that.email,_that.password);case ValidateToken() when validateToken != null:
-return validateToken();case _:
+return validateToken();case GetLocation() when getLocation != null:
+return getLocation(_that.longitude,_that.latitude,_that.cityName);case _:
   return orElse();
 
 }
@@ -148,12 +152,13 @@ return validateToken();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String email,  String password)  logIn,required TResult Function( String name,  String email,  String password)  signUp,required TResult Function()  validateToken,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String email,  String password)  logIn,required TResult Function( String name,  String email,  String password)  signUp,required TResult Function()  validateToken,required TResult Function( double longitude,  double latitude,  String cityName)  getLocation,}) {final _that = this;
 switch (_that) {
 case LogIn():
 return logIn(_that.email,_that.password);case SignUp():
 return signUp(_that.name,_that.email,_that.password);case ValidateToken():
-return validateToken();case _:
+return validateToken();case GetLocation():
+return getLocation(_that.longitude,_that.latitude,_that.cityName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -170,12 +175,13 @@ return validateToken();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String email,  String password)?  logIn,TResult? Function( String name,  String email,  String password)?  signUp,TResult? Function()?  validateToken,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String email,  String password)?  logIn,TResult? Function( String name,  String email,  String password)?  signUp,TResult? Function()?  validateToken,TResult? Function( double longitude,  double latitude,  String cityName)?  getLocation,}) {final _that = this;
 switch (_that) {
 case LogIn() when logIn != null:
 return logIn(_that.email,_that.password);case SignUp() when signUp != null:
 return signUp(_that.name,_that.email,_that.password);case ValidateToken() when validateToken != null:
-return validateToken();case _:
+return validateToken();case GetLocation() when getLocation != null:
+return getLocation(_that.longitude,_that.latitude,_that.cityName);case _:
   return null;
 
 }
@@ -352,6 +358,76 @@ String toString() {
 
 
 
+
+/// @nodoc
+
+
+class GetLocation implements AuthEvent {
+  const GetLocation({required this.longitude, required this.latitude, required this.cityName});
+  
+
+ final  double longitude;
+ final  double latitude;
+ final  String cityName;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GetLocationCopyWith<GetLocation> get copyWith => _$GetLocationCopyWithImpl<GetLocation>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GetLocation&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.cityName, cityName) || other.cityName == cityName));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,longitude,latitude,cityName);
+
+@override
+String toString() {
+  return 'AuthEvent.getLocation(longitude: $longitude, latitude: $latitude, cityName: $cityName)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $GetLocationCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
+  factory $GetLocationCopyWith(GetLocation value, $Res Function(GetLocation) _then) = _$GetLocationCopyWithImpl;
+@useResult
+$Res call({
+ double longitude, double latitude, String cityName
+});
+
+
+
+
+}
+/// @nodoc
+class _$GetLocationCopyWithImpl<$Res>
+    implements $GetLocationCopyWith<$Res> {
+  _$GetLocationCopyWithImpl(this._self, this._then);
+
+  final GetLocation _self;
+  final $Res Function(GetLocation) _then;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? longitude = null,Object? latitude = null,Object? cityName = null,}) {
+  return _then(GetLocation(
+longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
+as double,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
+as double,cityName: null == cityName ? _self.cityName : cityName // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
 
 /// @nodoc
 mixin _$AuthState {

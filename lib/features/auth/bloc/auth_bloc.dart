@@ -62,5 +62,27 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         emit(state.copyWith(user: user, isTokenValid: true, isLoading: false));
       }
     });
+    on<GetLocation>((event, emit) async {
+      emit(state.copyWith(isError: false, isLoading: true, failure: null));
+      final result = await authService.updateUserLocation(
+        latitude: event.latitude,
+        longitude: event.longitude,
+        locationName: event.cityName,
+        userId: state.user!.id,
+      );
+      result.fold(
+        (failure) => emit(
+          state.copyWith(failure: failure, isError: true, isLoading: false),
+        ),
+        (user) => emit(
+          state.copyWith(
+            failure: null,
+            isError: false,
+            isLoading: false,
+            user: user,
+          ),
+        ),
+      );
+    });
   }
 }

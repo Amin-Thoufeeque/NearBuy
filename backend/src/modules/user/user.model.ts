@@ -9,6 +9,11 @@ const UserSchema = new Schema(
             trim: true,
         },
 
+        profileImage: {
+            type: String,
+            default: null,
+        },
+
         email: {
             type: String,
             required: true,
@@ -29,7 +34,20 @@ const UserSchema = new Schema(
             min: 0,
             max: 5,
         },
-
+        location: {
+            type: {
+                type: String,
+                enum: ["Point"],
+                default: "Point"
+            },
+            coordinates: {
+                type: [Number],
+                index: '2dsphere'
+            }
+        },
+        locationName: {
+            type: String
+        }
 
     },
     {

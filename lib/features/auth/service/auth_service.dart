@@ -14,4 +14,11 @@ abstract class AuthService {
     required String password,
   });
   Future<UserModel?> validateToken();
+
+  Future<Either<Failure, UserModel>> updateUserLocation({
+    required double latitude,
+    required double longitude,
+    required String locationName,
+    required String userId,
+  });
 }

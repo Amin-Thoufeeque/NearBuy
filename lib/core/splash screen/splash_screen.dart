@@ -4,6 +4,7 @@ import 'package:nearbuy/core/widgets/app_logo_widget.dart';
 import 'package:nearbuy/features/auth/bloc/auth_bloc.dart';
 import 'package:nearbuy/features/auth/screens/login_screen.dart';
 import 'package:nearbuy/features/home/screens/home_screen.dart';
+import 'package:nearbuy/features/profile/screens/set_location_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -26,10 +27,17 @@ class _SplashScreenState extends State<SplashScreen> {
       listener: (context, state) {
         if (state.isTokenValid) {
           print('isvalid');
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (context) => HomeScreen()),
-            (route) => false,
-          );
+          if (state.user!.locationName == null) {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(builder: (context) => SetLocationScreen()),
+              (route) => false,
+            );
+          } else {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(builder: (context) => HomeScreen()),
+              (route) => false,
+            );
+          }
         } else {
           print('isNotvalid');
           Navigator.of(context).pushAndRemoveUntil(

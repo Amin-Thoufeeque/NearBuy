@@ -12,4 +12,9 @@ abstract class AuthEvent with _$AuthEvent {
     required String password,
   }) = SignUp;
   const factory AuthEvent.validateToken() = ValidateToken;
+  const factory AuthEvent.getLocation({
+    required double longitude,
+    required double latitude,
+    required String cityName,
+  }) = GetLocation;
 }

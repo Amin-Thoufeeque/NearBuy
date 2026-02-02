@@ -91,4 +91,30 @@ class AuthServiceImplementation implements AuthService {
       return null;
     }
   }
+
+  @override
+  Future<Either<Failure, UserModel>> updateUserLocation({
+    required double latitude,
+    required double longitude,
+    required String locationName,
+    required String userId,
+  }) async {
+    try {
+      final response = await _dio.put(
+        '/user/location',
+        data: {
+          'latitude': latitude,
+          'longitude': longitude,
+          'locationName': locationName,
+          'userId': userId,
+        },
+      );
+      final UserModel user = UserModel.fromMap(response.data['user']);
+
+      return Right(user);
+    } catch (e) {
+      log(e.toString());
+      return Left(ApiErrorHandler.handle(e));
+    }
+  }
 }
