@@ -9,6 +9,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nearbuy/core/constants/colors.dart';
 import 'package:nearbuy/core/services/cloudinary_service.dart';
+import 'package:nearbuy/core/widgets/app_loader.dart';
 import 'package:nearbuy/core/widgets/app_snackbar.dart';
 import 'package:nearbuy/features/auth/bloc/auth_bloc.dart';
 import 'package:nearbuy/features/home/screens/home_screen.dart';
@@ -207,37 +208,65 @@ class _ProfilePhotoScreenState extends State<ProfilePhotoScreen> {
                   SizedBox(
                     width: double.infinity,
                     height: 56.h,
-                    child: ElevatedButton(
-                      onPressed: _selectedImage == null
-                          ? null
-                          : () async {
-                              await uploadImage();
-                              if (!mounted) return;
-                              if (publicId != null && imageUrl != null) {
-                                context.read<AuthBloc>().add(
-                                  UpdateProfilePic(
-                                    imageUrl: imageUrl!,
-                                    publicId: publicId!,
+                    child: BlocConsumer<AuthBloc, AuthState>(
+                      listener: (context, state) {
+                        if (publicId != null && imageUrl != null) {
+                          if (!state.isLoading && !state.isError) {
+                            if (widget.isUpdating) {
+                              Navigator.of(context).pop();
+                            } else {
+                              Navigator.of(context).pushAndRemoveUntil(
+                                MaterialPageRoute(
+                                  builder: (context) => HomeScreen(),
+                                ),
+                                (route) => false,
+                              );
+                            }
+                          }
+                          if (state.isError) {
+                            AppSnackBar.show(
+                              context,
+                              message: state.failure!.message,
+                            );
+                          }
+                        }
+                      },
+                      builder: (context, state) {
+                        return ElevatedButton(
+                          onPressed: _selectedImage == null
+                              ? null
+                              : () async {
+                                  await uploadImage();
+                                  if (!mounted) return;
+                                  if (publicId != null && imageUrl != null) {
+                                    context.read<AuthBloc>().add(
+                                      UpdateProfilePic(
+                                        imageUrl: imageUrl!,
+                                        publicId: publicId!,
+                                      ),
+                                    );
+                                  }
+                                },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: kPrimaryGreen,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20.r),
+                            ),
+                            elevation: 6,
+                            shadowColor: kPrimaryGreen.withAlpha(80),
+                          ),
+                          child: state.isLoading
+                              ? AppLoader()
+                              : Text(
+                                  "Save and Continue",
+                                  style: TextStyle(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFF141B0D),
                                   ),
-                                );
-                              }
-                            },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: kPrimaryGreen,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20.r),
-                        ),
-                        elevation: 6,
-                        shadowColor: kPrimaryGreen.withAlpha(80),
-                      ),
-                      child: Text(
-                        "Save and Continue",
-                        style: TextStyle(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFF141B0D),
-                        ),
-                      ),
+                                ),
+                        );
+                      },
                     ),
                   ),
 

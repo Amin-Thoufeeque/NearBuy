@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nearbuy/core/widgets/app_logo_widget.dart';
 import 'package:nearbuy/features/auth/bloc/auth_bloc.dart';
 import 'package:nearbuy/features/auth/screens/login_screen.dart';
-import 'package:nearbuy/features/profile/screens/profile_photo_screen.dart';
+import 'package:nearbuy/features/home/screens/main_screen.dart';
 import 'package:nearbuy/features/profile/screens/set_location_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -34,7 +34,7 @@ class _SplashScreenState extends State<SplashScreen> {
             );
           } else {
             Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (context) => ProfilePhotoScreen()),
+              MaterialPageRoute(builder: (context) => MainScreen()),
               (route) => false,
             );
           }
