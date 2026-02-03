@@ -55,14 +55,15 @@ extension AuthEventPatterns on AuthEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LogIn value)?  logIn,TResult Function( SignUp value)?  signUp,TResult Function( ValidateToken value)?  validateToken,TResult Function( GetLocation value)?  getLocation,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LogIn value)?  logIn,TResult Function( SignUp value)?  signUp,TResult Function( ValidateToken value)?  validateToken,TResult Function( GetLocation value)?  getLocation,TResult Function( UpdateProfilePic value)?  updateProfilePic,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case LogIn() when logIn != null:
 return logIn(_that);case SignUp() when signUp != null:
 return signUp(_that);case ValidateToken() when validateToken != null:
 return validateToken(_that);case GetLocation() when getLocation != null:
-return getLocation(_that);case _:
+return getLocation(_that);case UpdateProfilePic() when updateProfilePic != null:
+return updateProfilePic(_that);case _:
   return orElse();
 
 }
@@ -80,14 +81,15 @@ return getLocation(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LogIn value)  logIn,required TResult Function( SignUp value)  signUp,required TResult Function( ValidateToken value)  validateToken,required TResult Function( GetLocation value)  getLocation,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LogIn value)  logIn,required TResult Function( SignUp value)  signUp,required TResult Function( ValidateToken value)  validateToken,required TResult Function( GetLocation value)  getLocation,required TResult Function( UpdateProfilePic value)  updateProfilePic,}){
 final _that = this;
 switch (_that) {
 case LogIn():
 return logIn(_that);case SignUp():
 return signUp(_that);case ValidateToken():
 return validateToken(_that);case GetLocation():
-return getLocation(_that);case _:
+return getLocation(_that);case UpdateProfilePic():
+return updateProfilePic(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -104,14 +106,15 @@ return getLocation(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LogIn value)?  logIn,TResult? Function( SignUp value)?  signUp,TResult? Function( ValidateToken value)?  validateToken,TResult? Function( GetLocation value)?  getLocation,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LogIn value)?  logIn,TResult? Function( SignUp value)?  signUp,TResult? Function( ValidateToken value)?  validateToken,TResult? Function( GetLocation value)?  getLocation,TResult? Function( UpdateProfilePic value)?  updateProfilePic,}){
 final _that = this;
 switch (_that) {
 case LogIn() when logIn != null:
 return logIn(_that);case SignUp() when signUp != null:
 return signUp(_that);case ValidateToken() when validateToken != null:
 return validateToken(_that);case GetLocation() when getLocation != null:
-return getLocation(_that);case _:
+return getLocation(_that);case UpdateProfilePic() when updateProfilePic != null:
+return updateProfilePic(_that);case _:
   return null;
 
 }
@@ -128,13 +131,14 @@ return getLocation(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String email,  String password)?  logIn,TResult Function( String name,  String email,  String password)?  signUp,TResult Function()?  validateToken,TResult Function( double longitude,  double latitude,  String cityName)?  getLocation,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String email,  String password)?  logIn,TResult Function( String name,  String email,  String password)?  signUp,TResult Function()?  validateToken,TResult Function( double longitude,  double latitude,  String cityName)?  getLocation,TResult Function( String imageUrl,  String publicId)?  updateProfilePic,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case LogIn() when logIn != null:
 return logIn(_that.email,_that.password);case SignUp() when signUp != null:
 return signUp(_that.name,_that.email,_that.password);case ValidateToken() when validateToken != null:
 return validateToken();case GetLocation() when getLocation != null:
-return getLocation(_that.longitude,_that.latitude,_that.cityName);case _:
+return getLocation(_that.longitude,_that.latitude,_that.cityName);case UpdateProfilePic() when updateProfilePic != null:
+return updateProfilePic(_that.imageUrl,_that.publicId);case _:
   return orElse();
 
 }
@@ -152,13 +156,14 @@ return getLocation(_that.longitude,_that.latitude,_that.cityName);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String email,  String password)  logIn,required TResult Function( String name,  String email,  String password)  signUp,required TResult Function()  validateToken,required TResult Function( double longitude,  double latitude,  String cityName)  getLocation,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String email,  String password)  logIn,required TResult Function( String name,  String email,  String password)  signUp,required TResult Function()  validateToken,required TResult Function( double longitude,  double latitude,  String cityName)  getLocation,required TResult Function( String imageUrl,  String publicId)  updateProfilePic,}) {final _that = this;
 switch (_that) {
 case LogIn():
 return logIn(_that.email,_that.password);case SignUp():
 return signUp(_that.name,_that.email,_that.password);case ValidateToken():
 return validateToken();case GetLocation():
-return getLocation(_that.longitude,_that.latitude,_that.cityName);case _:
+return getLocation(_that.longitude,_that.latitude,_that.cityName);case UpdateProfilePic():
+return updateProfilePic(_that.imageUrl,_that.publicId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -175,13 +180,14 @@ return getLocation(_that.longitude,_that.latitude,_that.cityName);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String email,  String password)?  logIn,TResult? Function( String name,  String email,  String password)?  signUp,TResult? Function()?  validateToken,TResult? Function( double longitude,  double latitude,  String cityName)?  getLocation,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String email,  String password)?  logIn,TResult? Function( String name,  String email,  String password)?  signUp,TResult? Function()?  validateToken,TResult? Function( double longitude,  double latitude,  String cityName)?  getLocation,TResult? Function( String imageUrl,  String publicId)?  updateProfilePic,}) {final _that = this;
 switch (_that) {
 case LogIn() when logIn != null:
 return logIn(_that.email,_that.password);case SignUp() when signUp != null:
 return signUp(_that.name,_that.email,_that.password);case ValidateToken() when validateToken != null:
 return validateToken();case GetLocation() when getLocation != null:
-return getLocation(_that.longitude,_that.latitude,_that.cityName);case _:
+return getLocation(_that.longitude,_that.latitude,_that.cityName);case UpdateProfilePic() when updateProfilePic != null:
+return updateProfilePic(_that.imageUrl,_that.publicId);case _:
   return null;
 
 }
@@ -422,6 +428,74 @@ class _$GetLocationCopyWithImpl<$Res>
 longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
 as double,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
 as double,cityName: null == cityName ? _self.cityName : cityName // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class UpdateProfilePic implements AuthEvent {
+  const UpdateProfilePic({required this.imageUrl, required this.publicId});
+  
+
+ final  String imageUrl;
+ final  String publicId;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$UpdateProfilePicCopyWith<UpdateProfilePic> get copyWith => _$UpdateProfilePicCopyWithImpl<UpdateProfilePic>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateProfilePic&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.publicId, publicId) || other.publicId == publicId));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,imageUrl,publicId);
+
+@override
+String toString() {
+  return 'AuthEvent.updateProfilePic(imageUrl: $imageUrl, publicId: $publicId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $UpdateProfilePicCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
+  factory $UpdateProfilePicCopyWith(UpdateProfilePic value, $Res Function(UpdateProfilePic) _then) = _$UpdateProfilePicCopyWithImpl;
+@useResult
+$Res call({
+ String imageUrl, String publicId
+});
+
+
+
+
+}
+/// @nodoc
+class _$UpdateProfilePicCopyWithImpl<$Res>
+    implements $UpdateProfilePicCopyWith<$Res> {
+  _$UpdateProfilePicCopyWithImpl(this._self, this._then);
+
+  final UpdateProfilePic _self;
+  final $Res Function(UpdateProfilePic) _then;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? imageUrl = null,Object? publicId = null,}) {
+  return _then(UpdateProfilePic(
+imageUrl: null == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
+as String,publicId: null == publicId ? _self.publicId : publicId // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

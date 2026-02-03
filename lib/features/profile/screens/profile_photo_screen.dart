@@ -1,9 +1,82 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:nearbuy/core/constants/colors.dart';
+// ignore_for_file: use_build_context_synchronously
 
-class ProfilePhotoScreen extends StatelessWidget {
-  const ProfilePhotoScreen({super.key});
+import 'dart:developer';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:nearbuy/core/constants/colors.dart';
+import 'package:nearbuy/core/services/cloudinary_service.dart';
+import 'package:nearbuy/core/widgets/app_snackbar.dart';
+import 'package:nearbuy/features/auth/bloc/auth_bloc.dart';
+import 'package:nearbuy/features/home/screens/home_screen.dart';
+import 'package:nearbuy/features/profile/screens/set_location_screen.dart';
+
+class ProfilePhotoScreen extends StatefulWidget {
+  final bool isUpdating;
+  const ProfilePhotoScreen({super.key, this.isUpdating = false});
+
+  @override
+  State<ProfilePhotoScreen> createState() => _ProfilePhotoScreenState();
+}
+
+class _ProfilePhotoScreenState extends State<ProfilePhotoScreen> {
+  final ImagePicker _picker = ImagePicker();
+
+  XFile? _selectedImage;
+  bool _isUploading = false;
+  String? imageUrl;
+  String? publicId;
+
+  Future<void> _pickImage() async {
+    try {
+      final image = await _picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+      );
+
+      if (image == null) return;
+
+      setState(() {
+        _selectedImage = image;
+      });
+    } catch (e) {
+      log(e.toString());
+
+      AppSnackBar.show(context, message: "Cannot upload file");
+    }
+  }
+
+  Future<void> uploadImage() async {
+    try {
+      setState(() {
+        _isUploading = true;
+      });
+      final cloudinaryService = CloudinaryService();
+
+      final result = await cloudinaryService.uploadProfileImage(
+        _selectedImage!,
+      );
+
+      setState(() {
+        _isUploading = false;
+        imageUrl = result['url'];
+        publicId = result['publicId'];
+      });
+
+      /// 🔥 Send result to Bloc / backend
+      /// result["url"], result["publicId"]
+
+      debugPrint("URL: ${result['url']}");
+      debugPrint("PublicId: ${result['publicId']}");
+    } catch (e) {
+      log(e.toString());
+      setState(() => _isUploading = false);
+      AppSnackBar.show(context, message: "Cannot upload file");
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,11 +153,16 @@ class ProfilePhotoScreen extends StatelessWidget {
                           ),
                           child: CircleAvatar(
                             backgroundColor: Colors.grey.shade200,
-                            child: Icon(
-                              Icons.person,
-                              size: 80.sp,
-                              color: Colors.grey.shade400,
-                            ),
+                            backgroundImage: _selectedImage != null
+                                ? FileImage(File(_selectedImage!.path))
+                                : null,
+                            child: _selectedImage == null
+                                ? Icon(
+                                    Icons.person,
+                                    size: 80.sp,
+                                    color: Colors.grey.shade400,
+                                  )
+                                : null,
                           ),
                         ),
 
@@ -93,9 +171,7 @@ class ProfilePhotoScreen extends StatelessWidget {
                           bottom: 6,
                           right: 6,
                           child: GestureDetector(
-                            onTap: () {
-                              // TODO: open image picker
-                            },
+                            onTap: _isUploading ? null : _pickImage,
                             child: Container(
                               width: 44.w,
                               height: 44.w,
@@ -132,9 +208,20 @@ class ProfilePhotoScreen extends StatelessWidget {
                     width: double.infinity,
                     height: 56.h,
                     child: ElevatedButton(
-                      onPressed: () {
-                        // TODO: save & continue
-                      },
+                      onPressed: _selectedImage == null
+                          ? null
+                          : () async {
+                              await uploadImage();
+                              if (!mounted) return;
+                              if (publicId != null && imageUrl != null) {
+                                context.read<AuthBloc>().add(
+                                  UpdateProfilePic(
+                                    imageUrl: imageUrl!,
+                                    publicId: publicId!,
+                                  ),
+                                );
+                              }
+                            },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: kPrimaryGreen,
                         shape: RoundedRectangleBorder(
@@ -158,7 +245,26 @@ class ProfilePhotoScreen extends StatelessWidget {
 
                   TextButton(
                     onPressed: () {
-                      // TODO: skip
+                      if (widget.isUpdating) {
+                        Navigator.of(context).pop();
+                      } else {
+                        if (context.read<AuthBloc>().state.user!.locationName ==
+                            null) {
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (context) => HomeScreen(),
+                            ),
+                            (route) => false,
+                          );
+                        } else {
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (context) => SetLocationScreen(),
+                            ),
+                            (route) => false,
+                          );
+                        }
+                      }
                     },
                     child: Text(
                       "Skip for now",

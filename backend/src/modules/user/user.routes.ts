@@ -1,5 +1,5 @@
 import express from "express";
-import { updateUserLocation } from "./user.controller";
+import { updateProfileImage, updateUserLocation } from "./user.controller";
 
 
 const userRouter = express.Router();
@@ -7,6 +7,10 @@ const userRouter = express.Router();
 userRouter.put(
     "/location",
     updateUserLocation
+);
+userRouter.put(
+    "/profilePic",
+    updateProfileImage
 );
 
 export default userRouter;

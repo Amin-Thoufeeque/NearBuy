@@ -21,4 +21,9 @@ abstract class AuthService {
     required String locationName,
     required String userId,
   });
+  Future<Either<Failure, UserModel>> updateUserProfilePic({
+    required String url,
+    required String publicId,
+    required String userId,
+  });
 }

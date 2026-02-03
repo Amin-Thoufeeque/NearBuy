@@ -17,4 +17,8 @@ abstract class AuthEvent with _$AuthEvent {
     required double latitude,
     required String cityName,
   }) = GetLocation;
+  const factory AuthEvent.updateProfilePic({
+    required String imageUrl,
+    required String publicId,
+  }) = UpdateProfilePic;
 }

@@ -21,11 +21,18 @@ const productSchema = new mongoose.Schema(
       min: 0,
     },
 
-    images: {
-      type: [String], // Cloudinary URLs
-      required: true,
-      validate: [(val: string | any[]) => val.length > 0, "At least one image required"],
-    },
+    images: [
+      {
+        url: {
+          type: String,
+          required: true,
+        },
+        publicId: {
+          type: String,
+          required: true,
+        },
+      },
+    ],
 
     userId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -59,5 +66,5 @@ const productSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-
-module.exports = mongoose.model("Product", productSchema);
+const Product = mongoose.model("Product", productSchema);
+export default Product;

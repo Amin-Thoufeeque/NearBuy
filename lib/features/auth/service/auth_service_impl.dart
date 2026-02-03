@@ -117,4 +117,24 @@ class AuthServiceImplementation implements AuthService {
       return Left(ApiErrorHandler.handle(e));
     }
   }
+
+  @override
+  Future<Either<Failure, UserModel>> updateUserProfilePic({
+    required String url,
+    required String publicId,
+    required String userId,
+  }) async {
+    try {
+      final response = await _dio.put(
+        '/user/profilePic',
+        data: {'imageUrl': url, 'publicId': publicId, 'userId': userId},
+      );
+      final UserModel user = UserModel.fromMap(response.data['user']);
+
+      return Right(user);
+    } catch (e) {
+      log(e.toString());
+      return Left(ApiErrorHandler.handle(e));
+    }
+  }
 }

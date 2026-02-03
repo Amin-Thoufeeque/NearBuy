@@ -10,6 +10,9 @@ import 'package:nearbuy/features/auth/widgets/custom_auth_textfield.dart';
 import 'package:nearbuy/features/auth/screens/signup_screen.dart';
 import 'package:nearbuy/core/widgets/app_logo_widget.dart';
 import 'package:nearbuy/core/widgets/custom_text_label.dart';
+import 'package:nearbuy/features/home/screens/home_screen.dart';
+import 'package:nearbuy/features/profile/screens/profile_photo_screen.dart';
+import 'package:nearbuy/features/profile/screens/set_location_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -31,14 +34,6 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _onLogin() {
-    if (_formKey.currentState!.validate()) {
-      context.read<AuthBloc>().add(
-        LogIn(email: _emailController.text, password: _passwordController.text),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -47,6 +42,24 @@ class _LoginScreenState extends State<LoginScreen> {
         listener: (context, state) {
           if (state.isError) {
             AppSnackBar.show(context, message: state.failure!.message);
+          }
+          if (!state.isError || !state.isError) {
+            if (state.user!.profileImageUrl == null) {
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (context) => ProfilePhotoScreen()),
+                (route) => false,
+              );
+            } else if (state.user!.locationName == null) {
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (context) => SetLocationScreen()),
+                (route) => false,
+              );
+            } else {
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (context) => HomeScreen()),
+                (route) => false,
+              );
+            }
           }
         },
         child: SafeArea(
@@ -145,7 +158,19 @@ class _LoginScreenState extends State<LoginScreen> {
                               width: double.infinity,
                               height: 56.h,
                               child: ElevatedButton(
-                                onPressed: state.isLoading ? null : _onLogin,
+                                onPressed: state.isLoading
+                                    ? null
+                                    : () {
+                                        if (_formKey.currentState!.validate()) {
+                                          context.read<AuthBloc>().add(
+                                            LogIn(
+                                              email: _emailController.text,
+                                              password:
+                                                  _passwordController.text,
+                                            ),
+                                          );
+                                        }
+                                      },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: kPrimaryGreen,
                                   shape: RoundedRectangleBorder(
