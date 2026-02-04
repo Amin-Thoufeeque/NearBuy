@@ -1,8 +1,10 @@
-import 'package:bloc/bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
 import 'package:nearbuy/core/error/failures.dart';
 import 'package:nearbuy/core/models/user_model.dart';
+import 'package:nearbuy/core/services/cloudinary_service.dart';
 import 'package:nearbuy/features/auth/service/auth_service.dart';
 
 part 'auth_event.dart';
@@ -102,6 +104,31 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             isLoading: false,
             user: user,
           ),
+        ),
+      );
+    });
+    on<AddProduct>((event, emit) async {
+      emit(state.copyWith(isError: false, isLoading: true, failure: null));
+      final cloudinaryService = CloudinaryService();
+      final values = await cloudinaryService.uploadProductImages(event.images);
+      final result = await authService.addProduct(
+        userId: state.user!.id,
+        latitude: state.user!.latitude!,
+        longitude: state.user!.longitude!,
+        name: event.name,
+        imageUrls: values.map((e) => e['url']!).toList(),
+        imagePublicIds: values.map((e) => e['publicId']!).toList(),
+        category: event.category,
+        description: event.description,
+        price: event.price,
+        locationName: state.user!.locationName!,
+      );
+      result.fold(
+        (failure) => emit(
+          state.copyWith(failure: failure, isError: true, isLoading: false),
+        ),
+        (user) => emit(
+          state.copyWith(failure: null, isError: false, isLoading: false),
         ),
       );
     });

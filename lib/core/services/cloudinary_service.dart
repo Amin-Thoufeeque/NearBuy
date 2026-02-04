@@ -37,6 +37,7 @@ class CloudinaryService {
             resourceType: CloudinaryResourceType.Image,
           ),
         );
+        ;
         urls.add({"url": response.secureUrl, "publicId": response.publicId});
       }
 

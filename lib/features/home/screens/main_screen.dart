@@ -5,6 +5,7 @@ import 'package:nearbuy/features/home/screens/home_screen.dart';
 import 'package:nearbuy/features/favorites/screens/favorites_screen.dart';
 import 'package:nearbuy/features/ads/screens/my_ads_screen.dart';
 import 'package:nearbuy/features/home/widgets/custom_nav_bar.dart';
+
 import 'package:nearbuy/features/profile/screens/profile_screen.dart';
 
 /// Global notifier (stateless navigation)

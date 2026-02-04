@@ -1,59 +1,142 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
-
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:nearbuy/core/constants/colors.dart';
+import 'package:nearbuy/features/auth/bloc/auth_bloc.dart';
 
-class AddAdScreen extends StatelessWidget {
+class AddAdScreen extends StatefulWidget {
   const AddAdScreen({super.key});
 
   @override
+  State<AddAdScreen> createState() => _AddAdScreenState();
+}
+
+class _AddAdScreenState extends State<AddAdScreen> {
+  final _nameController = TextEditingController();
+  final _priceController = TextEditingController();
+  final _descriptionController = TextEditingController();
+
+  final List<XFile> _selectedImages = [];
+
+  final List<String> _categories = const [
+    'Fashion',
+    'Tech',
+    'Furniture',
+    'Gaming',
+    'Books',
+    'Others',
+  ];
+
+  String? _selectedCategory;
+
+  final ImagePicker _picker = ImagePicker();
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _priceController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  // ---------------- IMAGE PICKER ----------------
+
+  Future<void> _pickImages() async {
+    final List<XFile> images = await _picker.pickMultiImage();
+
+    if (images.isEmpty) return;
+
+    setState(() {
+      final remainingSlots = 5 - _selectedImages.length;
+
+      // add only up to 5 images
+      _selectedImages.addAll(images.take(remainingSlots));
+    });
+  }
+
+  // ---------------- SUBMIT ----------------
+
+  void _submit() {
+    if (_nameController.text.isEmpty ||
+        _descriptionController.text.isEmpty ||
+        _priceController.text.isEmpty ||
+        _selectedCategory == null ||
+        _selectedImages.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Please fill all fields")));
+      return;
+    }
+
+    context.read<AuthBloc>().add(
+      AddProduct(
+        name: _nameController.text.trim(),
+        description: _descriptionController.text.trim(),
+        price: double.parse(_priceController.text),
+        category: _selectedCategory!,
+        images: _selectedImages,
+      ),
+    );
+  }
+
+  // ---------------- UI ----------------
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            /// Scrollable content
-            SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 120.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _topBar(context),
-                  SizedBox(height: 16.h),
+    return BlocListener<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (!state.isLoading && !state.isError && state.failure == null) {
+          Navigator.pop(context);
+        }
 
-                  /// Photos
-                  _photosSection(),
-                  SizedBox(height: 24.h),
-
-                  /// Form
-                  _inputLabel("Item Title"),
-                  _textField(hint: "e.g. Vintage Polaroid Camera"),
-
-                  SizedBox(height: 18.h),
-
-                  _inputLabel("Price"),
-                  _priceField(),
-
-                  SizedBox(height: 18.h),
-
-                  _inputLabel("Description"),
-                  _descriptionField(),
-                ],
+        if (state.isError && state.failure != null) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.failure!.message)));
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: SafeArea(
+          child: Stack(
+            children: [
+              SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 120.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _topBar(),
+                    SizedBox(height: 16.h),
+                    _photosSection(),
+                    SizedBox(height: 24.h),
+                    _inputLabel("Item Title"),
+                    _textField(_nameController, "e.g. Vintage Polaroid Camera"),
+                    SizedBox(height: 18.h),
+                    _inputLabel("Category"),
+                    _categorySelector(),
+                    SizedBox(height: 18.h),
+                    _inputLabel("Price"),
+                    _priceField(),
+                    SizedBox(height: 18.h),
+                    _inputLabel("Description"),
+                    _descriptionField(),
+                  ],
+                ),
               ),
-            ),
-
-            /// Bottom CTA
-            _bottomButton(context),
-          ],
+              _bottomButton(),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  // ---------------- UI SECTIONS ----------------
+  // ---------------- TOP BAR ----------------
 
-  Widget _topBar(BuildContext context) {
+  Widget _topBar() {
     return Row(
       children: [
         IconButton(
@@ -67,18 +150,22 @@ class AddAdScreen extends StatelessWidget {
         ),
         const Spacer(),
         TextButton(
-          onPressed: () {},
-          child: Text(
-            "Clear",
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: Colors.grey.shade600,
-            ),
-          ),
+          onPressed: () {
+            setState(() {
+              _selectedCategory = null;
+              _selectedImages.clear();
+              _nameController.clear();
+              _priceController.clear();
+              _descriptionController.clear();
+            });
+          },
+          child: const Text("Clear"),
         ),
       ],
     );
   }
+
+  // ---------------- PHOTOS ----------------
 
   Widget _photosSection() {
     return Column(
@@ -92,28 +179,27 @@ class AddAdScreen extends StatelessWidget {
               style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold),
             ),
             Text(
-              "0/5 added",
+              "${_selectedImages.length}/5 added",
               style: TextStyle(fontSize: 11.sp, color: Colors.grey),
             ),
           ],
         ),
-
         SizedBox(height: 10.h),
-
         SizedBox(
           height: 160.h,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: 5,
-            separatorBuilder: (_, __) => SizedBox(width: 12.w),
+            separatorBuilder: (_, _) => SizedBox(width: 12.w),
             itemBuilder: (context, index) {
-              return index == 0 ? _mainImagePicker() : _smallImagePicker();
+              if (index < _selectedImages.length) {
+                return _imagePreview(_selectedImages[index], index);
+              }
+              return _addImageBox();
             },
           ),
         ),
-
         SizedBox(height: 6.h),
-
         Text(
           "The first photo will be your main cover.",
           style: TextStyle(fontSize: 11.sp, color: Colors.grey),
@@ -122,171 +208,145 @@ class AddAdScreen extends StatelessWidget {
     );
   }
 
-  Widget _mainImagePicker() {
-    return Container(
-      width: 120.w,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: Colors.grey.shade300,
-          style: BorderStyle.solid,
+  Widget _addImageBox() {
+    return GestureDetector(
+      onTap: _selectedImages.length < 5 ? _pickImages : null,
+      child: Container(
+        width: 100.w,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(color: Colors.grey.shade300),
+          color: Colors.grey.shade100,
         ),
-        color: Colors.grey.shade100,
+        child: const Icon(Icons.add_a_photo, color: Colors.grey),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 40.w,
-            height: 40.w,
+    );
+  }
+
+  Widget _imagePreview(XFile image, int index) {
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16.r),
+          child: Image.file(
+            File(image.path),
+            width: index == 0 ? 120.w : 100.w,
+            fit: BoxFit.cover,
+          ),
+        ),
+        Positioned(
+          top: 6,
+          right: 6,
+          child: GestureDetector(
+            onTap: () {
+              setState(() {
+                _selectedImages.removeAt(index);
+              });
+            },
+            child: const CircleAvatar(
+              radius: 12,
+              backgroundColor: Colors.black54,
+              child: Icon(Icons.close, size: 14, color: Colors.white),
+            ),
+          ),
+        ),
+        if (index == 0)
+          Positioned(
+            bottom: 6,
+            left: 6,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: kPrimaryGreen,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: const Text(
+                "Main",
+                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  // ---------------- CATEGORY ----------------
+
+  Widget _categorySelector() {
+    return Wrap(
+      spacing: 10.w,
+      runSpacing: 10.h,
+      children: _categories.map((category) {
+        final isSelected = _selectedCategory == category;
+        return GestureDetector(
+          onTap: () => setState(() => _selectedCategory = category),
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
             decoration: BoxDecoration(
-              color: kPrimaryGreen,
-              shape: BoxShape.circle,
+              color: isSelected ? kPrimaryGreen : Colors.grey.shade100,
+              borderRadius: BorderRadius.circular(20.r),
             ),
-            child: const Icon(Icons.add_a_photo, color: Colors.black),
+            child: Text(category),
           ),
-          SizedBox(height: 8.h),
-          Text(
-            "Main Cover",
-            style: TextStyle(
-              fontSize: 10.sp,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey,
-            ),
-          ),
-        ],
-      ),
+        );
+      }).toList(),
     );
   }
 
-  Widget _smallImagePicker() {
-    return Container(
-      width: 100.w,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: Colors.grey.shade200),
-        color: Colors.grey.shade50,
-      ),
-      child: const Icon(Icons.add, color: Colors.grey),
-    );
-  }
+  // ---------------- INPUTS ----------------
 
-  Widget _inputLabel(String text) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 6.h),
-      child: Text(
-        text,
-        style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold),
-      ),
-    );
-  }
+  Widget _inputLabel(String text) =>
+      Text(text, style: TextStyle(fontWeight: FontWeight.bold));
 
-  Widget _textField({required String hint}) {
+  Widget _textField(TextEditingController controller, String hint) {
     return TextField(
-      decoration: InputDecoration(
-        hintText: hint,
-        filled: true,
-        fillColor: Colors.grey.shade100,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16.r),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16.r),
-          borderSide: BorderSide(color: kPrimaryGreen),
-        ),
-      ),
+      controller: controller,
+      decoration: InputDecoration(hintText: hint),
     );
   }
 
   Widget _priceField() {
     return TextField(
+      controller: _priceController,
       keyboardType: TextInputType.number,
-      decoration: InputDecoration(
-        prefixIcon: Padding(
-          padding: EdgeInsets.only(left: 16.w, right: 8.w),
-          child: Text(
-            "₹",
-            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
-          ),
-        ),
-        prefixIconConstraints: const BoxConstraints(minWidth: 0),
-        hintText: "0",
-        filled: true,
-        fillColor: Colors.grey.shade100,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16.r),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16.r),
-          borderSide: BorderSide(color: kPrimaryGreen),
-        ),
-      ),
+      decoration: const InputDecoration(prefixText: "₹ "),
     );
   }
 
   Widget _descriptionField() {
     return TextField(
+      controller: _descriptionController,
       maxLines: 5,
-      decoration: InputDecoration(
-        hintText: "Describe the condition, age, and any flaws...",
-        filled: true,
-        fillColor: Colors.grey.shade100,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16.r),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16.r),
-          borderSide: BorderSide(color: kPrimaryGreen),
-        ),
-      ),
+      decoration: const InputDecoration(hintText: "Describe the item"),
     );
   }
 
-  Widget _bottomButton(BuildContext context) {
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: Container(
-        padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.95),
-          border: Border(top: BorderSide(color: Colors.grey.shade200)),
-        ),
-        child: SizedBox(
-          width: double.infinity,
-          height: 56.h,
-          child: ElevatedButton(
-            onPressed: () {
-              // TODO: submit listing
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: kPrimaryGreen,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20.r),
+  // ---------------- BUTTON ----------------
+
+  Widget _bottomButton() {
+    return BlocBuilder<AuthBloc, AuthState>(
+      builder: (context, state) {
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: EdgeInsets.all(16.w),
+            child: SizedBox(
+              height: 56.h,
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: state.isLoading ? null : _submit,
+                style: ElevatedButton.styleFrom(backgroundColor: kPrimaryGreen),
+                child: state.isLoading
+                    ? const CircularProgressIndicator(color: Colors.black)
+                    : const Text(
+                        "List Item",
+                        style: TextStyle(color: Colors.black),
+                      ),
               ),
-              elevation: 8,
-              shadowColor: kPrimaryGreen.withAlpha(80),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  "List Item",
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
-                  ),
-                ),
-                SizedBox(width: 6.w),
-                const Icon(Icons.arrow_forward, color: Colors.black),
-              ],
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

@@ -26,4 +26,17 @@ abstract class AuthService {
     required String publicId,
     required String userId,
   });
+
+  Future<Either<Failure, Unit>> addProduct({
+    required String userId,
+    required String name,
+    required List<String> imageUrls,
+    required List<String> imagePublicIds,
+    required String category,
+    required String description,
+    required double price,
+    required double latitude,
+    required double longitude,
+    required String locationName,
+  });
 }

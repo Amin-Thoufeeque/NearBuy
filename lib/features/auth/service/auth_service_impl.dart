@@ -137,4 +137,48 @@ class AuthServiceImplementation implements AuthService {
       return Left(ApiErrorHandler.handle(e));
     }
   }
+
+  @override
+  Future<Either<Failure, Unit>> addProduct({
+    required String userId,
+    required String name,
+    required List<String> imageUrls,
+    required List<String> imagePublicIds,
+    required String category,
+    required String description,
+    required double price,
+    required double latitude,
+    required double longitude,
+    required String locationName,
+  }) async {
+    try {
+      // ideally injected
+
+      final images = List.generate(imageUrls.length, (index) {
+        return {"url": imageUrls[index], "publicId": imagePublicIds[index]};
+      });
+
+      await _dio.post(
+        "/product/add",
+        data: {
+          "title": name,
+          "description": description,
+          "category": category,
+          "price": price,
+          "images": images,
+          "location": {
+            "type": "Point",
+            "coordinates": [longitude, latitude],
+          },
+          "locationName": locationName,
+          "userId": userId,
+        },
+      );
+
+      return const Right(unit);
+    } catch (e) {
+      log(e.toString());
+      return Left(ApiErrorHandler.handle(e));
+    }
+  }
 }

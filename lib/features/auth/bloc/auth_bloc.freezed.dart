@@ -55,7 +55,7 @@ extension AuthEventPatterns on AuthEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LogIn value)?  logIn,TResult Function( SignUp value)?  signUp,TResult Function( ValidateToken value)?  validateToken,TResult Function( GetLocation value)?  getLocation,TResult Function( UpdateProfilePic value)?  updateProfilePic,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LogIn value)?  logIn,TResult Function( SignUp value)?  signUp,TResult Function( ValidateToken value)?  validateToken,TResult Function( GetLocation value)?  getLocation,TResult Function( UpdateProfilePic value)?  updateProfilePic,TResult Function( AddProduct value)?  addProduct,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case LogIn() when logIn != null:
@@ -63,7 +63,8 @@ return logIn(_that);case SignUp() when signUp != null:
 return signUp(_that);case ValidateToken() when validateToken != null:
 return validateToken(_that);case GetLocation() when getLocation != null:
 return getLocation(_that);case UpdateProfilePic() when updateProfilePic != null:
-return updateProfilePic(_that);case _:
+return updateProfilePic(_that);case AddProduct() when addProduct != null:
+return addProduct(_that);case _:
   return orElse();
 
 }
@@ -81,7 +82,7 @@ return updateProfilePic(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LogIn value)  logIn,required TResult Function( SignUp value)  signUp,required TResult Function( ValidateToken value)  validateToken,required TResult Function( GetLocation value)  getLocation,required TResult Function( UpdateProfilePic value)  updateProfilePic,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LogIn value)  logIn,required TResult Function( SignUp value)  signUp,required TResult Function( ValidateToken value)  validateToken,required TResult Function( GetLocation value)  getLocation,required TResult Function( UpdateProfilePic value)  updateProfilePic,required TResult Function( AddProduct value)  addProduct,}){
 final _that = this;
 switch (_that) {
 case LogIn():
@@ -89,7 +90,8 @@ return logIn(_that);case SignUp():
 return signUp(_that);case ValidateToken():
 return validateToken(_that);case GetLocation():
 return getLocation(_that);case UpdateProfilePic():
-return updateProfilePic(_that);case _:
+return updateProfilePic(_that);case AddProduct():
+return addProduct(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -106,7 +108,7 @@ return updateProfilePic(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LogIn value)?  logIn,TResult? Function( SignUp value)?  signUp,TResult? Function( ValidateToken value)?  validateToken,TResult? Function( GetLocation value)?  getLocation,TResult? Function( UpdateProfilePic value)?  updateProfilePic,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LogIn value)?  logIn,TResult? Function( SignUp value)?  signUp,TResult? Function( ValidateToken value)?  validateToken,TResult? Function( GetLocation value)?  getLocation,TResult? Function( UpdateProfilePic value)?  updateProfilePic,TResult? Function( AddProduct value)?  addProduct,}){
 final _that = this;
 switch (_that) {
 case LogIn() when logIn != null:
@@ -114,7 +116,8 @@ return logIn(_that);case SignUp() when signUp != null:
 return signUp(_that);case ValidateToken() when validateToken != null:
 return validateToken(_that);case GetLocation() when getLocation != null:
 return getLocation(_that);case UpdateProfilePic() when updateProfilePic != null:
-return updateProfilePic(_that);case _:
+return updateProfilePic(_that);case AddProduct() when addProduct != null:
+return addProduct(_that);case _:
   return null;
 
 }
@@ -131,14 +134,15 @@ return updateProfilePic(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String email,  String password)?  logIn,TResult Function( String name,  String email,  String password)?  signUp,TResult Function()?  validateToken,TResult Function( double longitude,  double latitude,  String cityName)?  getLocation,TResult Function( String imageUrl,  String publicId)?  updateProfilePic,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String email,  String password)?  logIn,TResult Function( String name,  String email,  String password)?  signUp,TResult Function()?  validateToken,TResult Function( double longitude,  double latitude,  String cityName)?  getLocation,TResult Function( String imageUrl,  String publicId)?  updateProfilePic,TResult Function( List<XFile> images,  String name,  String category,  String description,  double price)?  addProduct,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case LogIn() when logIn != null:
 return logIn(_that.email,_that.password);case SignUp() when signUp != null:
 return signUp(_that.name,_that.email,_that.password);case ValidateToken() when validateToken != null:
 return validateToken();case GetLocation() when getLocation != null:
 return getLocation(_that.longitude,_that.latitude,_that.cityName);case UpdateProfilePic() when updateProfilePic != null:
-return updateProfilePic(_that.imageUrl,_that.publicId);case _:
+return updateProfilePic(_that.imageUrl,_that.publicId);case AddProduct() when addProduct != null:
+return addProduct(_that.images,_that.name,_that.category,_that.description,_that.price);case _:
   return orElse();
 
 }
@@ -156,14 +160,15 @@ return updateProfilePic(_that.imageUrl,_that.publicId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String email,  String password)  logIn,required TResult Function( String name,  String email,  String password)  signUp,required TResult Function()  validateToken,required TResult Function( double longitude,  double latitude,  String cityName)  getLocation,required TResult Function( String imageUrl,  String publicId)  updateProfilePic,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String email,  String password)  logIn,required TResult Function( String name,  String email,  String password)  signUp,required TResult Function()  validateToken,required TResult Function( double longitude,  double latitude,  String cityName)  getLocation,required TResult Function( String imageUrl,  String publicId)  updateProfilePic,required TResult Function( List<XFile> images,  String name,  String category,  String description,  double price)  addProduct,}) {final _that = this;
 switch (_that) {
 case LogIn():
 return logIn(_that.email,_that.password);case SignUp():
 return signUp(_that.name,_that.email,_that.password);case ValidateToken():
 return validateToken();case GetLocation():
 return getLocation(_that.longitude,_that.latitude,_that.cityName);case UpdateProfilePic():
-return updateProfilePic(_that.imageUrl,_that.publicId);case _:
+return updateProfilePic(_that.imageUrl,_that.publicId);case AddProduct():
+return addProduct(_that.images,_that.name,_that.category,_that.description,_that.price);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -180,14 +185,15 @@ return updateProfilePic(_that.imageUrl,_that.publicId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String email,  String password)?  logIn,TResult? Function( String name,  String email,  String password)?  signUp,TResult? Function()?  validateToken,TResult? Function( double longitude,  double latitude,  String cityName)?  getLocation,TResult? Function( String imageUrl,  String publicId)?  updateProfilePic,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String email,  String password)?  logIn,TResult? Function( String name,  String email,  String password)?  signUp,TResult? Function()?  validateToken,TResult? Function( double longitude,  double latitude,  String cityName)?  getLocation,TResult? Function( String imageUrl,  String publicId)?  updateProfilePic,TResult? Function( List<XFile> images,  String name,  String category,  String description,  double price)?  addProduct,}) {final _that = this;
 switch (_that) {
 case LogIn() when logIn != null:
 return logIn(_that.email,_that.password);case SignUp() when signUp != null:
 return signUp(_that.name,_that.email,_that.password);case ValidateToken() when validateToken != null:
 return validateToken();case GetLocation() when getLocation != null:
 return getLocation(_that.longitude,_that.latitude,_that.cityName);case UpdateProfilePic() when updateProfilePic != null:
-return updateProfilePic(_that.imageUrl,_that.publicId);case _:
+return updateProfilePic(_that.imageUrl,_that.publicId);case AddProduct() when addProduct != null:
+return addProduct(_that.images,_that.name,_that.category,_that.description,_that.price);case _:
   return null;
 
 }
@@ -497,6 +503,86 @@ class _$UpdateProfilePicCopyWithImpl<$Res>
 imageUrl: null == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String,publicId: null == publicId ? _self.publicId : publicId // ignore: cast_nullable_to_non_nullable
 as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AddProduct implements AuthEvent {
+  const AddProduct({required final  List<XFile> images, required this.name, required this.category, required this.description, required this.price}): _images = images;
+  
+
+ final  List<XFile> _images;
+ List<XFile> get images {
+  if (_images is EqualUnmodifiableListView) return _images;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_images);
+}
+
+ final  String name;
+ final  String category;
+ final  String description;
+ final  double price;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AddProductCopyWith<AddProduct> get copyWith => _$AddProductCopyWithImpl<AddProduct>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AddProduct&&const DeepCollectionEquality().equals(other._images, _images)&&(identical(other.name, name) || other.name == name)&&(identical(other.category, category) || other.category == category)&&(identical(other.description, description) || other.description == description)&&(identical(other.price, price) || other.price == price));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_images),name,category,description,price);
+
+@override
+String toString() {
+  return 'AuthEvent.addProduct(images: $images, name: $name, category: $category, description: $description, price: $price)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AddProductCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
+  factory $AddProductCopyWith(AddProduct value, $Res Function(AddProduct) _then) = _$AddProductCopyWithImpl;
+@useResult
+$Res call({
+ List<XFile> images, String name, String category, String description, double price
+});
+
+
+
+
+}
+/// @nodoc
+class _$AddProductCopyWithImpl<$Res>
+    implements $AddProductCopyWith<$Res> {
+  _$AddProductCopyWithImpl(this._self, this._then);
+
+  final AddProduct _self;
+  final $Res Function(AddProduct) _then;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? images = null,Object? name = null,Object? category = null,Object? description = null,Object? price = null,}) {
+  return _then(AddProduct(
+images: null == images ? _self._images : images // ignore: cast_nullable_to_non_nullable
+as List<XFile>,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,category: null == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
+as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as double,
   ));
 }
 

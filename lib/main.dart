@@ -6,6 +6,7 @@ import 'package:nearbuy/core/constants/colors.dart';
 import 'package:nearbuy/core/splash%20screen/splash_screen.dart';
 import 'package:nearbuy/di/di.dart';
 import 'package:nearbuy/features/auth/bloc/auth_bloc.dart';
+import 'package:nearbuy/features/product/bloc/product_bloc.dart';
 
 void main() {
   configureDependencies();
@@ -19,7 +20,10 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [BlocProvider(create: (context) => getIt<AuthBloc>())],
+      providers: [
+        BlocProvider(create: (context) => getIt<AuthBloc>()),
+        BlocProvider(create: (context) => getIt<ProductBloc>()),
+      ],
       child: ScreenUtilInit(
         designSize: Size(390, 884),
         child: MaterialApp(

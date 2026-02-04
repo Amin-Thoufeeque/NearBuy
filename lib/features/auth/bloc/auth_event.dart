@@ -21,4 +21,11 @@ abstract class AuthEvent with _$AuthEvent {
     required String imageUrl,
     required String publicId,
   }) = UpdateProfilePic;
+  const factory AuthEvent.addProduct({
+    required List<XFile> images,
+    required String name,
+    required String category,
+    required String description,
+    required double price,
+  }) = AddProduct;
 }
