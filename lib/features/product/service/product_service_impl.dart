@@ -29,7 +29,7 @@ class ProductServiceImplementation implements ProductService {
       final products = productsJson
           .map((json) => ProductModel.fromMap(json))
           .toList();
-
+      log(products.toString());
       return Right(products);
     } catch (e) {
       log(e.toString());

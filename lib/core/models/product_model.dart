@@ -1,9 +1,11 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'dart:convert';
 
+import 'package:nearbuy/core/models/user_model.dart';
+
 class ProductModel {
   final String id;
-  final String userId;
+  final UserModel user;
   final String name;
   final List<String> imageUrls;
   final List<String> imagePublicIds;
@@ -21,7 +23,7 @@ class ProductModel {
 
   ProductModel({
     required this.id,
-    required this.userId,
+    required this.user,
     required this.name,
     required this.imageUrls,
     required this.imagePublicIds,
@@ -38,7 +40,7 @@ class ProductModel {
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
       'id': id,
-      'userId': userId,
+      'userId': user,
       'name': name,
       'imageUrls': imageUrls,
       'imagePublicIds': imagePublicIds,
@@ -58,7 +60,7 @@ class ProductModel {
 
     return ProductModel(
       id: map['_id'] as String,
-      userId: map['userId'] as String,
+      user: UserModel.fromMap(map['user']),
 
       // backend uses "title"
       name: map['title'] as String,

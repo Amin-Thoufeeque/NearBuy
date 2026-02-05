@@ -2,7 +2,7 @@ import Product from "./product.model";
 import cloudinary from "../../config/cloudinary";
 import { Request, Response } from "express";
 import User from "../user/user.model";
-
+import mongoose from "mongoose";
 
 
 export const createProduct = async (req: Request, res: Response) => {
@@ -104,25 +104,25 @@ export const deleteProduct = async (req: Request, res: Response) => {
     }
 };
 
-export const getAllProducts = async (
-    req: Request,
-    res: Response
-) => {
+export const getAllProducts = async (req: Request, res: Response) => {
     try {
-        const { userId } = req.params;
+        const rawUserId = req.params.userId;
+        const userId = Array.isArray(rawUserId) ? rawUserId[0] : rawUserId;
 
-        // 1️⃣ get user
+        if (!mongoose.Types.ObjectId.isValid(userId)) {
+            return res.status(400).json({ message: "Invalid userId" });
+        }
+
+        const userObjectId = new mongoose.Types.ObjectId(userId);
+
         const user = await User.findById(userId).select("location");
 
         if (!user || !user.location?.coordinates) {
-            return res.status(404).json({
-                message: "User location not found",
-            });
+            return res.status(404).json({ message: "User location not found" });
         }
 
         const [userLng, userLat] = user.location.coordinates;
 
-        // 2️⃣ geo query products near user
         const products = await Product.aggregate([
             {
                 $geoNear: {
@@ -130,10 +130,27 @@ export const getAllProducts = async (
                         type: "Point",
                         coordinates: [userLng, userLat],
                     },
-                    distanceField: "distance", // meters
-                    maxDistance: 50 * 1000, // 50 km
+                    distanceField: "distance",
+                    maxDistance: 50 * 1000,
                     spherical: true,
-                    query: { isActive: true },
+                    query: {
+                        isActive: true,
+                        userId: { $ne: userObjectId },
+                    },
+                },
+            },
+            {
+                $lookup: {
+                    from: "users",
+                    localField: "userId",
+                    foreignField: "_id",
+                    as: "user",
+                },
+            },
+            {
+                $unwind: {
+                    path: "$user",
+                    preserveNullAndEmptyArrays: true,
                 },
             },
             {
@@ -143,26 +160,25 @@ export const getAllProducts = async (
                     category: 1,
                     price: 1,
                     images: 1,
-                    userId: 1,
                     locationName: 1,
                     isActive: 1,
 
-                    // meters → km
-                    distance: {
-                        $divide: ["$distance", 1000],
-                    },
+                    distance: { $divide: ["$distance", 1000] },
+                    latitude: { $arrayElemAt: ["$location.coordinates", 1] },
+                    longitude: { $arrayElemAt: ["$location.coordinates", 0] },
 
-                    latitude: {
-                        $arrayElemAt: ["$location.coordinates", 1],
-                    },
-                    longitude: {
-                        $arrayElemAt: ["$location.coordinates", 0],
+                    user: {
+                        _id: "$user._id",
+                        name: "$user.name",
+                        profileImage: "$user.profileImage",
+                        email: "$user.email",
+                        rating: "$user.rating",
+                        location: "$user.location",
+                        locationName: "$user.locationname"
                     },
                 },
             },
-            {
-                $sort: { distance: 1 }, // nearest first
-            },
+            { $sort: { distance: 1 } },
         ]);
 
         return res.status(200).json({
