@@ -1,5 +1,5 @@
 import express from "express";
-import { updateProfileImage, updateUserLocation } from "./user.controller";
+import { updateProfileImage, updateUserLocation } from "../controllers/user.controller";
 
 
 const userRouter = express.Router();

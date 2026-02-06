@@ -46,6 +46,7 @@ app.*.map.json
 
 # backend
 /backend/.env
+/backend/node_modules/
 
 #frontend
 /lib/core/constants/keys.dart

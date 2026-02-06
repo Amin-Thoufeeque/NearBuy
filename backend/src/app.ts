@@ -1,8 +1,8 @@
 import express, { Application } from "express";
 import cors from "cors";
-import authRouter from "./modules/auth/auth.route";
-import userRouter from "./modules/user/user.routes";
-import productRouter from "./modules/product/product.routes";
+import authRouter from "./routes/auth.route";
+import userRouter from "./routes/user.routes";
+import productRouter from "./routes/product.routes";
 
 const app: Application = express();
 

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createUser, getUser, isTokenValid } from "./auth.controller";
+import { createUser, getUser, isTokenValid } from "../controllers/auth.controller";
 
 const authRouter = Router();
 
